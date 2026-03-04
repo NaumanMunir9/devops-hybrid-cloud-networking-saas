@@ -1,0 +1,63 @@
+# Copy to terraform.tfvars and fill in values before deploying.
+# NEVER commit terraform.tfvars — it is in .gitignore.
+
+aws_region  = "us-east-1"
+environment = "prod"
+
+# ── VPC CIDRs (must not overlap each other or any customer range) ─────────────
+hub_vpc_cidr        = "10.0.0.0/16"
+service_vpc_cidr    = "10.1.0.0/16"
+management_vpc_cidr = "10.2.0.0/16"
+client_vpn_cidr     = "172.16.0.0/22"
+
+# ── ACM Certificates ──────────────────────────────────────────────────────────
+# Replace with real certificate ARNs from AWS Certificate Manager
+
+acm_certificate_arn        = "arn:aws:acm:us-east-1:123456789012:certificate/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+client_vpn_server_cert_arn = "arn:aws:acm:us-east-1:123456789012:certificate/yyyyyyyy-yyyy-yyyy-yyyy-yyyyyyyyyyyy"
+client_vpn_root_cert_arn   = "arn:aws:acm:us-east-1:123456789012:certificate/zzzzzzzz-zzzz-zzzz-zzzz-zzzzzzzzzzzz"
+
+# ── Customer VPN Connections (Site-to-Site, IKEv2 + BGP) ─────────────────────
+# Add one entry per customer with an on-premises or cloud data center to connect
+# bgp_asn: customer's BGP ASN — must not be 64512 (our TGW ASN)
+
+customer_vpn_configs = [
+  {
+    name       = "acme-corp"
+    bgp_asn    = 65001
+    public_ip  = "203.0.113.10"   # Replace with actual CGW public IP
+    cidr_range = "192.168.1.0/24" # Informational — propagated via BGP
+  },
+  {
+    name       = "globex-corp"
+    bgp_asn    = 65002
+    public_ip  = "203.0.113.20"
+    cidr_range = "192.168.2.0/24"
+  },
+]
+
+# ── PrivateLink Customers (AWS-to-AWS connectivity) ───────────────────────────
+# List of AWS account IDs allowed to create VPC Endpoints to our Endpoint Service
+# acceptance_required = true means each endpoint request still needs manual approval
+
+privatelink_customers = [
+  "111122223333",   # customer-a AWS account
+  "444455556666",   # customer-b AWS account
+]
+
+# ── Application ───────────────────────────────────────────────────────────────
+app_port = 8080
+
+# ── Security & Monitoring ─────────────────────────────────────────────────────
+enable_guardduty            = true
+enable_aws_config           = true
+vpc_flow_log_retention_days = 90
+alarm_sns_email             = "devops-oncall@example.com"
+
+# ── Tags ──────────────────────────────────────────────────────────────────────
+tags = {
+  Project    = "habanero-hybrid-networking"
+  ManagedBy  = "terraform"
+  CostCenter = "platform"
+  Compliance = "required"
+}

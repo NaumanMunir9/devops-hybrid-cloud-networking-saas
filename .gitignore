@@ -1,0 +1,50 @@
+# Terraform
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+*.tfplan
+tfplan
+terraform.tfvars
+!terraform.tfvars.example
+override.tf
+override.tf.json
+*_override.tf
+
+# AWS
+.aws/
+*.pem
+*.env
+.env*
+!.env.example
+credentials
+
+# VPN configs (never commit)
+*.ovpn
+*.p12
+*.pfx
+client-vpn.ovpn
+vpn-config/
+
+# Logs
+logs/
+*.log
+!logs/.gitkeep
+
+# macOS
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+*.iml
+
+# Python tooling
+__pycache__/
+*.pyc
+.venv/
+
+# Misc
+dist/
+build/
